@@ -1,0 +1,3607 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+  <meta charset="UTF-8">
+  <title>єДокумент</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+
+  <link rel="manifest" href="manifest.json">
+
+  <meta name="theme-color" content="#acaed9">
+
+  <!-- iOS fullscreen mode -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Дія">
+
+  <!-- iOS icons -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" href="icons/icon-1024.png">
+
+
+</head>
+<body>
+<div class="diia-bg" aria-hidden="true"></div>
+
+<!-- <button id="lottieTestButton" style="
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 99999;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 12px;
+    background: #000;
+    color: #fff;
+    font-size: 14px;
+">
+    Lottie: PLAY
+</button> -->
+
+
+<script>
+(function initDiiaBackground() {
+    function startLottieBackground() {
+        const container = document.querySelector(".diia-bg");
+        if (!container) return;
+
+        if (!window.lottie) {
+            console.warn("Lottie Web failed to load; background animation is unavailable.");
+            return;
+        }
+
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // Performance: render the fullscreen background with Canvas, cap DPR to 1,
+        // and keep the source animation at its native 30 FPS without subframes.
+        window.lottie.setQuality("medium");
+
+        window.diiaBackgroundAnimation = window.lottie.loadAnimation({
+            container,
+            renderer: "canvas",
+            loop: !reduceMotion,
+            autoplay: false,
+            path: "./background_gradient.json",
+            rendererSettings: {
+                dpr: 0.22,
+                preserveAspectRatio: "xMidYMid slice",
+                clearCanvas: true
+            }
+        });
+
+        window.diiaBackgroundAnimation.setSubframe(true);
+
+        if (reduceMotion) {
+            window.diiaBackgroundAnimation.addEventListener("DOMLoaded", () => {
+                window.diiaBackgroundAnimation.goToAndStop(0, true);
+            }, { once: true });
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startLottieBackground, { once: true });
+    } else {
+        startLottieBackground();
+    }
+})();
+</script>
+
+<!-- <script>
+const lottieTestButton = document.getElementById("lottieTestButton");
+
+lottieTestButton.addEventListener("click", () => {
+    const animation = window.diiaBackgroundAnimation;
+
+    if (!animation) return;
+
+    if (!animation.isPaused) {
+        animation.pause();
+        lottieTestButton.textContent = "Lottie: PAUSE";
+    } else {
+        animation.play();
+        lottieTestButton.textContent = "Lottie: PLAY";
+    }
+});
+</script> -->
+
+<div id="phaseDebugTimer" class="phase-debug-timer">
+    <span id="phaseDebugProgress">0.00</span>
+    <span id="phaseDebugStop">stop 0</span>
+</div>
+
+
+<div id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-title">Привіт 👋</div>
+
+    <img src="img/logo.png" class="welcome-logo" alt="Дія">
+</div>
+
+<!--
+<div id="registerScreen" class="register-screen">
+
+    <div class="register-title">
+        Створіть профіль
+    </div>
+
+    <div class="register-subtitle">
+        Введіть свої дані один раз
+    </div>
+
+    <div class="register-form">
+
+        <input id="regLastName"
+               type="text"
+               placeholder="Прізвище"
+               autocomplete="family-name">
+
+        <input id="regFirstName"
+               type="text"
+               placeholder="Ім'я"
+               autocomplete="given-name">
+
+        <input id="regMiddleName"
+               type="text"
+               placeholder="По батькові">
+
+        <input id="regBirthDate"
+               type="text"
+               placeholder="Дата народження (дд.мм.рррр)"
+               maxlength="10">
+
+<div class="input-with-random">
+    <input id="regTaxNumber"
+           type="text"
+           placeholder="РНОКПП"
+           inputmode="numeric">
+
+    <button
+        type="button"
+        class="random-button"
+        onclick="generateTaxNumber()">
+        🎲
+    </button>
+</div>
+
+<div class="input-with-random">
+    <input id="regPassportNumber"
+           type="text"
+           placeholder="Номер паспорта"
+           inputmode="numeric">
+
+    <button
+        type="button"
+        class="random-button"
+        onclick="generatePassportNumber()">
+        🎲
+    </button>
+</div>
+
+<div class="input-with-random">
+    <input id="regForeignPassport"
+           type="text"
+           placeholder="Номер закордонного паспорта">
+
+    <button
+        type="button"
+        class="random-button"
+        onclick="generateForeignPassport()">
+        🎲
+    </button>
+</div>
+
+<button
+    type="button"
+    id="generateAllButton"
+    class="generate-all-button">
+    🎲 Заповнити все
+</button>
+
+<div class="photo-section">
+    <div class="photo-title">
+        Фото
+    </div>
+
+    <div class="photo-preview-wrapper">
+        <img
+            id="photoPreview"
+            class="photo-preview"
+            alt="Попередній перегляд фото">
+    </div>
+
+    <label class="photo-scale-control" for="photoScaleInput">
+        Масштаб
+        <input
+            id="photoScaleInput"
+            type="range"
+            min="1"
+            max="3"
+            step="0.01"
+            value="1">
+    </label>
+
+    <input
+        id="photoInput"
+        class="photo-input"
+        type="file"
+        accept="image/*">
+
+    <div class="photo-actions">
+        <button
+            type="button"
+            id="addPhotoButton"
+            class="add-photo-button">
+            📷 Додати фото
+        </button>
+
+        <button
+            type="button"
+            id="removePhotoButton"
+            class="remove-photo-button">
+            🗑 Видалити фото
+        </button>
+    </div>
+</div>
+
+<div class="signature-section">
+    <div class="signature-title">
+        Підпис
+    </div>
+
+    <div class="signature-canvas-wrapper">
+        <canvas id="signatureCanvas"></canvas>
+    </div>
+
+    <div class="signature-actions">
+        <button
+            type="button"
+            id="clearSignatureButton"
+            class="signature-clear-button">
+            🗑 Очистити
+        </button>
+
+        <button
+            type="button"
+            id="doneSignatureButton"
+            class="signature-done-button">
+            ✓ Готово
+        </button>
+    </div>
+</div>
+
+<button id="registerButton">
+    Продовжити
+</button>
+
+    </div> 
+
+</div> -->
+
+
+
+
+
+<div id="lockScreen" class="lock-screen">
+
+<div id="lockLottie" class="lock-lottie"></div>
+
+  <h1 class="lock-title">Код для входу</h1>
+
+  <div class="lock-dots">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="lock-pad">
+    <button>1</button><button>2</button><button>3</button>
+    <button>4</button><button>5</button><button>6</button>
+    <button>7</button><button>8</button><button>9</button>
+    <button class="del"><img src="img/FaceId.png" width="64" height="auto"></button>
+    <button>0</button>
+    <button class="del"><img src="img/RemoveNum.png" width="74" height="auto"></button>
+  </div>
+  <div class="lock-forgot">
+    Не пам’ятаю код для входу
+</div> 
+</div> 
+
+
+  <div class="gradient-top"></div>
+
+<div class="safe-area-top"></div>
+
+
+  <div class="screen">
+
+    
+
+<div id="tab-feed" class="tab-screen active feed">
+
+  <!-- HEADER -->
+  <div class="feed-header">
+    <h1>Привіт, Денис <span>👋</span></h1>
+    <p class="feed-subtitle">Нові повідомлення</p>
+  </div>
+
+  <!-- NOTIFICATIONS SLIDER -->
+  <div class="notify-slider">
+    <div class="notify-card">
+      <small>Опитування</small>
+      <strong>Оберіть десятого фіналіста<br>Нацвідбору, який позмагається за п...</strong>
+    </div>
+
+    <div class="notify-card">
+      <small>Зверніть увагу</small>
+      <strong>До вашої Дії підключено<br>новий пристрій</strong>
+    </div>
+      <!-- 🔥 CTA CARD -->
+    <div class="notify-card notify-all">
+      <img src="img/svg/notification_new.svg" alt="">
+      <span>Всі повідомлення</span>
+    </div>
+  </div>
+
+  <div class="notify-dots">
+    <span class="active"></span>
+    <span></span>
+    <span></span>
+  </div>
+
+ 
+
+  <!-- INDESTRUCTIBLE -->
+  <div class="info-card">
+    <h3>Незламність</h3>
+    <p>Мапа укриттів, Пунктів Незламності та відділень Power Banking.<br>Заява про відсутній звʼязок.</p>
+
+    <div class="info-icons">
+  <div class="info-left">
+    <div class="icon shield">
+      <img src="img/svg/ic_invincibility_shelter.svg" alt="">
+    </div>
+    <div class="icon bolt">
+      <img src="img/svg/ic_invincibility_point.svg" alt="">
+    </div>
+  </div>
+
+  <div class="info-arrow">
+    <img src="img/svg/ellipse_arrow_right.svg" alt="">
+  </div>
+
+</div>
+
+  </div>
+
+<!-- QUICK ACTIONS -->
+<div class="feed-actions">
+  <div class="feed-action">
+    <div class="feed-icon">
+      <img src="img/svg/diia_ic_scanner.svg">
+    </div>
+    <span>Дія Сканер</span>
+  </div>
+
+  <div class="feed-action">
+    <div class="feed-icon">
+      <img src="img/svg/trident_white.svg">
+    </div>
+    <span>Військові<br>облігації</span>
+  </div>
+
+  <div class="feed-action">
+    <div class="feed-icon">
+      <img src="img/svg/ic_failed_connection.svg">
+    </div>
+    <span>Відсутній<br>звʼязок</span>
+  </div>
+</div>
+
+<!-- BIG BANNER -->
+<div class="feed-banner">
+</div>
+
+<!-- WHAT'S NEW -->
+<h2 class="feed-section-title">Що нового?</h2>
+
+<!-- NEWS SLIDER -->
+<div class="news-slider">
+  <div class="news-card">
+    <img src="img/support_6500_3x.png">
+    <div class="news-body">
+      <small>12 грудня, 16:00</small>
+      <p>Зимові 6 500 грн: встигніть оформити<br>допомогу в Дії</p>
+    </div>
+  </div>
+
+  <div class="news-card">
+    <img src="img/new_obligation_3x.png">
+    <div class="news-body">
+      <small>12 грудня, 12:00</small>
+      <p>Купуйте в Дії нову військову<br>облігацію &mdash; Амвросіївка</p>
+    </div>
+  </div>
+  <div class="news-card">
+    <img src="img/support_1000_3x.png">
+    <div class="news-body">
+      <small>11 грудня, 11:50</small>
+      <p>Купуйте продукти за Зимову 1 000<br>грн та Національний кешбек</p>
+    </div>
+  </div>
+</div>
+
+<!-- DOTS -->
+<div class="news-dots">
+  <span class="active"></span>
+  <span></span>
+  <span></span>
+</div>
+
+
+<!-- POPULAR SERVICES -->
+<h2 class="feed-section-title">Популярні послуги</h2>
+
+<div class="popular-card">
+  <div class="popular-item">
+    <span>Опитування</span>
+    <div class="popular-arrow"><img src="img/svg/ellipse_arrow_right.svg" alt=""></div>
+  </div>
+
+  <div class="popular-item">
+    <span>Заміна водійського посвідчення</span>
+    <div class="popular-arrow"><img src="img/svg/ellipse_arrow_right.svg" alt=""></div>
+  </div>
+
+  <div class="popular-item">
+    <span>Податки ФОП</span>
+    <div class="popular-arrow"><img src="img/svg/ellipse_arrow_right.svg" alt=""></div>
+  </div>
+</div>
+
+
+</div>
+
+<div id="tab-docs" class="tab-screen">
+  <!-- Точки навигации относятся только к вкладке документов -->
+  <div class="dots">
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+
+  <div class="cards-slider">
+
+    <div class="ghost-card"></div>
+    <!-- CARD -->
+        <div class="card e-document-card" onclick="showQrCard(this)">
+          <h1 class="card-title">єДокумент</h1>
+
+          <div class="top-row">
+            <div class="avatar-frame">
+              <img src="img/facetop.png" alt="photo" class="avatar">
+            </div>
+
+            <div class="info">
+              <p class="info-field">
+                <span class="label">Дата народження:</span>
+                <span class="value">22.10.2008</span>
+              </p>
+              <p class="info-field">
+                <span class="label">РНОКПП:</span>
+                <span class="value">2746198053</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="status">
+            <div class="scroll-wrapper">
+                <span class="status-text">
+                    Документ діє під час воєнного стану. Ой у лузі червона калина похилилася,
+                    чогось наша славна Україна зажурилася.
+                    А ми тую червону калину підіймемо,
+                    а ми нашу славну Україну, гей, гей, розвеселимо!&nbsp;
+                </span>
+                <span class="status-text">
+                    Документ діє під час воєнного стану. Ой у лузі червона калина похилилася,
+                    чогось наша славна Україна зажурилася.
+                    А ми тую червону калину підіймемо,
+                    а ми нашу славну Україну, гей, гей, розвеселимо!&nbsp;
+                </span>
+            </div>
+          </div>
+
+          <div class="name-block">
+            Король<br>
+            Данило<br>
+            Денисович
+          </div>
+
+          <button class="menu-btn"><img src="img/more_fill.svg"></button>
+        </div>
+
+        <div class="card tax-card" onclick="showQrCard(this)">
+    <h1 class="card-title">Картка платника<br>податків</h1>
+
+    <p class="section-label">РНОКПП</p>
+
+    <div class="fio-block">
+        Король<br>
+        Данило<br>
+        Денисович
+    </div>
+
+    <div class="info-block">
+        <span class="label">Дата народження:</span>
+        <span class="value">22.10.2008</span>
+    </div>
+
+<div class="status status-updated tax-status-updated">
+        <div class="scroll-wrapper">
+            <span class="status-text"></span>
+            <span class="status-text"></span>
+        </div>
+    </div>
+
+    <div class="big-number">2746198053 <img src="img/menu/ic_copy.svg"></div>
+
+    <button class="menu-btn"><img src="img/more_fill.svg"></button>
+</div>
+
+
+        <div class="card" onclick="showQrCard(this)">
+            <h1 class="card-title">Паспорт громадянина України</h1>
+        
+            <div class="top-row">
+              <div class="avatar-frame">
+                <img src="img/facetop.png" class="avatar">
+              </div>
+              <div class="info">
+                <p class="info-field">
+                <span class="label">Дата народження:</span>
+                <span class="value">22.10.2008</span>
+                </p>
+                <p class="info-field">
+                <span class="label">Номер:</span>
+                <span class="value">204985173</span>
+                </p>
+                <div class="signature">
+                  <img src="img/signature.png">
+                </div>
+              </div>
+            </div>
+
+<div class="status status-updated">
+        <div class="scroll-wrapper">
+            <span class="status-text"></span>
+            <span class="status-text"></span>
+        </div>
+    </div>
+
+            <div class="name-block">
+                Король<br>Данило<br>Денисович
+            </div>
+          
+              <button class="menu-btn"><img src="img/more_fill.svg"></button>
+        </div>
+
+        <div class="card" onclick="showQrCard(this)">
+            <h1 class="card-title">Закордонний<br>паспорт</h1>
+        
+            <div class="top-row">
+              <div class="avatar-frame">
+                <img src="img/facetop.png" class="avatar">
+              </div>
+              <div class="info">
+                <p class="info-field">
+                <span class="label">Дата народження:</span>
+                <span class="value">22.10.2008</span>
+                </p>
+                <p class="info-field">
+                <span class="label">Номер:</span>
+                <span class="value">ER224561</span>
+                </p>
+                <div class="signature">
+                  <img src="img/signature.png">
+                </div>
+              </div>
+            </div>
+        
+<div class="status status-updated">
+        <div class="scroll-wrapper">
+            <span class="status-text"></span>
+            <span class="status-text"></span>
+        </div>
+    </div>
+
+            <div class="name-block">
+              Король<br>Данило<br>Денисович
+            </div>
+        
+            <button class="menu-btn"><img src="img/more_fill.svg"></button>
+        </div>
+        
+      <div class="card actions-card">
+        <div class="action-btn add-doc">
+          <img src="img/DS_add.svg" class="action-icon">
+          <p>Додати документ</p>
+        </div>
+
+        <div class="action-btn reorder-docs">
+          <img src="img/DS_reorder.svg" class="action-icon">
+          <p>Змінити порядок<br>документів</p>
+        </div>
+      </div>
+      <div class="ghost-card"></div>
+        
+
+    </div>
+</div>
+
+<div id="qrOverlay" class="qr-overlay">
+    <div class="qr-card" onclick="closeQrCard()">
+
+    <div class="qr-timer">
+      Код діятиме ще <span id="qrTimer">2:59</span> хв
+    </div>
+
+    <div class="qr-image">
+      <div id="qrVisual">
+        <div id="qrCode"></div>
+      </div>
+      <div id="barcodeVisual" class="barcode-visual" hidden>
+        <div class="barcode-bars" aria-label="Штрихкод"></div>
+        <div class="barcode-number"></div>
+      </div>
+    </div>
+
+    <div class="qr-actions">
+
+      <div
+        class="qr-action active"
+        onclick="switchCodeMode('qr', event)">
+        <div class="qr-circle black">
+          <img src="img/svg/ic_qr_white.svg">
+        </div>
+        <span>QR-код</span>
+      </div>
+
+      <div
+        class="qr-action"
+        onclick="switchCodeMode('barcode', event)">
+        <div class="qr-circle gray">
+          <img src="img/svg/ic_barcode_white.svg">
+        </div>
+        <span>Штрихкод</span>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+
+
+<div id="tab-ai" class="tab-screen ai-screen">
+  <header class="ai-header">
+    <button type="button" class="ai-menu-button" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+    <button type="button" class="ai-search-button" aria-label="Пошук"></button>
+  </header>
+
+  <div class="ai-test-banner">
+    <div class="ai-test-track">
+      <span>Працюю в тестовому режимі&nbsp;•&nbsp;</span>
+      <span>Працюю в тестовому режимі&nbsp;•&nbsp;</span>
+      <span>Працюю в тестовому режимі&nbsp;•&nbsp;</span>
+      <span>Працюю в тестовому режимі&nbsp;•&nbsp;</span>
+    </div>
+  </div>
+
+  <main class="ai-chat">
+    <div class="ai-date">Сьогодні</div>
+
+    <article class="ai-message">
+      <div class="ai-sparkle"><img src="img/aiStar.svg" alt=""></div>
+      <div class="ai-message-body">
+        <p class="ai-greeting">Привіт, Денис.</p>
+        <p>Ставте запитання — я допоможу розібратись будь з чим.</p>
+        <p>Не знаєте, що спитати? Можете замовити витяг про місце проживання через чат.</p>
+
+        <div class="ai-message-actions" aria-label="Дії з відповіддю">
+          <button type="button" aria-label="Подобається">♧</button>
+          <button type="button" aria-label="Не подобається">♧</button>
+          <button type="button" aria-label="Копіювати"><img src="img/menu/ic_copy.svg"></button>
+        </div>
+      </div>
+    </article>
+
+    <div class="ai-suggestions">
+      <button type="button">Замовити витяг</button>
+      <button type="button">Розкажи, що ти вмієш?</button>
+    </div>
+  </main>
+
+  <form class="ai-composer" onsubmit="return false">
+    <button type="button" class="ai-composer-icon" aria-label="Дія.AI"><img src="img/aiStarsGroup.svg" alt=""></button>
+    <input type="text" placeholder="Чим можу допомогти?" aria-label="Запитання до Дія.AI">
+  </form>
+</div>
+
+<div id="tab-services" class="tab-screen">
+
+    <div class="services-header">
+        <h1>Сервіси</h1>
+    </div>
+
+    <div class="services-search">
+        <input type="text" placeholder="Пошук">
+    </div>
+
+    <div class="services-grid">
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/army.svg" alt=""></div><div class="service-title">Допомога армії</div></div>
+        
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/invincibility.svg" alt=""></div><div class="service-title">Незламність</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/diia_card.svg" alt=""></div><div class="service-title">Дія.Картка</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/bonds.svg" alt=""></div><div class="service-title">Військові облігації</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/drones.svg" alt=""></div><div class="service-title">Лінія дронів</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/cashback.svg" alt=""></div><div class="service-title">Національний кешбек</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/enemy.svg" alt=""></div><div class="service-title">Чатбот єВорог</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/repair.svg" alt=""></div><div class="service-title">еВідновлення</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/reparations.svg" alt=""></div><div class="service-title">Міжнародний реєстр збитків</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/veteran_sport.svg" alt=""></div><div class="service-title">Ветеранський спорт</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/driver.svg" alt=""></div><div class="service-title">Водієві</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/residence.svg" alt=""></div><div class="service-title">Місце проживання</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/enemy.svg" alt=""></div><div class="service-title">Чатбот єВорог</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/taxes.svg" alt=""></div><div class="service-title">Податкові послуги</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/gov_support.svg" alt=""></div><div class="service-title">Допомога<br>від держави</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/marriage.svg" alt=""></div><div class="service-title">Шлюб онлайн</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/idp.svg" alt=""></div><div class="service-title">Послуги для ВПО</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/entrepreneur.svg" alt=""></div><div class="service-title">Підприємцю</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/unemployment.svg" alt=""></div><div class="service-title">Допомога по<br>безробіттю</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/court.svg" alt=""></div><div class="service-title">Судові послуги</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/oselia.svg" alt=""></div><div class="service-title">єОселя</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/enforcement.svg" alt=""></div><div class="service-title">Виконавчі провадження</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/certificates.svg" alt=""></div><div class="service-title">Довідки та витяги</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/games.svg" alt=""></div><div class="service-title">Розваги</div></div>
+        <div class="service-card"><div class="service-icon"><img src="img/services/deposits.svg" alt=""></div><div class="service-title">Повернення вкладів</div></div>
+
+        <div class="service-card"><div class="service-icon"><img src="img/services/poll.svg" alt=""></div><div class="service-title">Опитування</div></div>
+
+    </div>
+</div>
+
+
+<div id="tab-menu" class="tab-screen"> 
+
+  <div class="menu-header">
+    <div class="menu-title">Меню</div>
+    <div class="menu-version">Версія Дії: 4.35.0.2792</div>
+  </div>
+
+  <div class="menu-block">
+
+<div class="menu-item top-item">
+        <img src="img/menu/menuNotifications.svg">
+        <span>Повідомлення</span>
+        <span class="menu-dot"></span>
+    </div>
+
+    <div class="menu-group">
+    
+
+    <div class="menu-item">
+        <img src="img/menu/ic_key.svg">
+        <span>Дія.Підпис</span>
+    </div>
+
+    <div class="menu-item">
+        <img src="img/menu/ic_menu_history.svg">
+        <span>Історія підписань</span>
+    </div>
+</div>
+
+<div class="menu-group">
+    <div class="menu-item" id="settingsButton">
+        <img src="img/menu/ic_settings.svg">
+        <span>Налаштування</span>
+    </div>
+
+    <div class="menu-item">
+        <img src="img/menu/menu-update.svg">
+        <span>Оновити застосунок</span>
+    </div>
+
+    <div class="menu-item">
+        <img src="img/menu/ic_device.svg">
+        <span>Підключені пристрої</span>
+    </div> 
+</div>
+
+<div class="menu-group">
+    <div class="menu-item">
+        <img src="img/menu/ic_Support_Settings.svg">
+        <span>Служба підтримки</span>
+    </div>
+
+    <div class="menu-item">
+        <img src="img/menu/ic_copy.svg">
+        <span>Копіювати номер пристрою</span>
+    </div>
+
+    <div class="menu-item">
+        <img src="img/menu/ic_faq_settings.svg">
+        <span>Питання та відповіді</span>
+    </div>
+</div>
+
+  </div>
+
+  <button class="menu-exit">Вийти</button>
+  <button type="button" class="personal-data-link">
+    Повідомлення про обробку персональних даних
+  </button>
+</div>
+
+
+
+<!-- bottom bar -->
+<nav class="bottom-nav">
+
+  <div class="item" id="btn-feed">
+    <img
+      src="img/home.svg"
+      data-active="img/DS_feedActive.svg"
+      data-inactive="img/DS_feedInActive.svg"
+      alt=""
+    >
+    <span>Стрічка</span>
+  </div>
+
+  <div class="item" id="btn-docs">
+    <img
+      src="img/docs.svg"
+      data-active="img/DS_docActive.svg"
+      data-inactive="img/DS_docInActive.svg"
+      alt=""
+    >
+    <span>Документи</span>
+  </div>
+
+  <div class="item item-ai" id="btn-diia-ai" aria-label="Дія.AI">
+    <img src="img/menu/diia_ai.svg" alt="">
+    <span>Дія.AI</span>
+  </div>
+
+  <div class="item" id="btn-services">
+    <img
+      src="img/services.svg"
+      data-active="img/DS_serviceActive.svg"
+      data-inactive="img/DS_serviceInActive.svg"
+      alt=""
+    >
+    <span>Сервіси</span>
+  </div>
+
+  <div class="item" id="btn-menu">
+    <img
+      src="img/menu.svg"
+      data-active="img/DS_profileNotifActive.svg"
+      data-inactive="img/DS_profileNotifInActive.svg"
+      alt=""
+    >
+    <span>Меню</span>
+  </div>
+
+</nav>
+
+  <script>
+
+    // ДАННЫЕ ТЕКУЩЕГО ПОЛЬЗОВАТЕЛЯ
+
+let userData = {
+    firstName: "",
+    lastName: "",
+    middleName: "",
+    birthDate: "",
+    taxNumber: "",
+    passportNumber: "",
+    foreignPassport: "",
+    signature: "",
+    photo: ""
+};
+
+</script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    initPhotoUpload();
+
+    const registerScreen =
+        document.getElementById("registerScreen");
+
+    const registerButton =
+        document.getElementById("registerButton");
+
+    const settingsButton =
+        document.getElementById("settingsButton");
+
+        if (settingsButton) {
+
+    settingsButton.addEventListener(
+        "click",
+        openProfileSettings
+    );
+
+}
+
+const generateAllButton =
+    document.getElementById("generateAllButton");
+
+if (generateAllButton) {
+
+    generateAllButton.addEventListener(
+        "click",
+        generateAllNumbers
+    );
+
+}
+
+    // Проверяем, есть ли уже сохранённый профиль
+
+const savedUser = localStorage.getItem("userData");
+
+if (savedUser) {
+    try {
+        userData = JSON.parse(savedUser);
+
+        // Профиль уже существует
+        registerScreen.classList.remove("active");
+
+        applyUserData();
+
+    } catch (error) {
+        console.error("Ошибка загрузки профиля:", error);
+
+        localStorage.removeItem("userData");
+        registerScreen.classList.add("active");
+    }
+
+} else {
+    // Профиля ещё нет
+    registerScreen.classList.add("active");
+}
+
+
+    // Нажатие "Продовжити"
+
+    registerButton.addEventListener("click", () => {
+      
+      if (!validateRegistration()) {
+          return;
+      }
+
+userData = {
+    firstName:
+        document.getElementById("regFirstName").value.trim(),
+
+    lastName:
+        document.getElementById("regLastName").value.trim(),
+
+    middleName:
+        document.getElementById("regMiddleName").value.trim(),
+
+    birthDate:
+        document.getElementById("regBirthDate").value.trim(),
+
+    taxNumber:
+        document.getElementById("regTaxNumber").value.trim(),
+
+    passportNumber:
+        document.getElementById("regPassportNumber").value.trim(),
+
+    foreignPassport:
+        document.getElementById("regForeignPassport").value.trim(),
+
+    signature:
+        getSignatureData(),
+
+    photo:
+        getPhotoData(),
+
+    photoScale:
+        getPhotoSettings().scale,
+
+    photoPositionX:
+        getPhotoSettings().positionX,
+
+    photoPositionY:
+        getPhotoSettings().positionY
+};
+
+
+        // Сохраняем в браузере
+
+const dataToSave = JSON.stringify(userData);
+
+localStorage.setItem("userData", dataToSave);
+
+console.log(
+    "Профиль сохранён:",
+    localStorage.getItem("userData")
+);
+
+
+        // Подставляем данные
+
+        applyUserData();
+
+
+        // Закрываем регистрацию
+
+        registerScreen.classList.remove("active");
+
+    });
+
+});
+
+function openProfileSettings() {
+
+    const registerScreen =
+        document.getElementById("registerScreen");
+
+    // Меняем заголовок
+    const title =
+        registerScreen.querySelector(".register-title");
+
+    if (title) {
+        title.textContent = "Редагувати профіль";
+    }
+
+    // Заполняем поля текущими данными
+
+    document.getElementById("regLastName").value =
+        userData.lastName || "";
+
+    document.getElementById("regFirstName").value =
+        userData.firstName || "";
+
+    document.getElementById("regMiddleName").value =
+        userData.middleName || "";
+
+    document.getElementById("regBirthDate").value =
+        userData.birthDate || "";
+
+    document.getElementById("regTaxNumber").value =
+        userData.taxNumber || "";
+
+    document.getElementById("regPassportNumber").value =
+        userData.passportNumber || "";
+
+    document.getElementById("regForeignPassport").value =
+        userData.foreignPassport || "";
+
+        loadPhotoSettings(
+            userData.photo || "",
+            userData.photoScale,
+            userData.photoPositionX,
+            userData.photoPositionY
+        );
+
+        loadSignature();
+
+
+    // Меняем текст кнопки
+
+    const button =
+        document.getElementById("registerButton");
+
+    if (button) {
+        button.textContent = "Зберегти зміни";
+    }
+
+
+    // Показываем форму
+
+    registerScreen.classList.add("active");
+}
+
+</script>
+
+
+<script>
+
+function applyUserData() {
+
+    // Имя в верхней части приложения
+
+    const headerName =
+        document.querySelector(".feed-header h1");
+
+    if (headerName) {
+
+        headerName.innerHTML =
+            `Привіт, ${userData.firstName} <span>👋</span>`;
+
+    }
+
+
+    // Все ФИО
+
+    document.querySelectorAll(
+        ".name-block, .fio-block"
+    ).forEach(element => {
+
+        element.innerHTML =
+            `${userData.lastName}<br>
+             ${userData.firstName}<br>
+             ${userData.middleName}`;
+
+    });
+
+
+    // Дата рождения
+
+    document.querySelectorAll(
+        ".info-field .value, .info-block .value"
+    ).forEach(element => {
+
+        const label =
+            element.previousElementSibling;
+
+        if (
+            label &&
+            label.textContent.includes("Дата")
+        ) {
+
+            element.textContent =
+                userData.birthDate;
+
+        }
+
+    });
+
+
+    // РНОКПП
+
+    document.querySelectorAll(
+        ".big-number"
+    ).forEach(element => {
+
+        const copyIcon =
+            element.querySelector("img");
+
+        element.textContent =
+            userData.taxNumber + " ";
+
+        if (copyIcon) {
+            element.appendChild(copyIcon);
+        }
+
+    });
+
+    // РНОКПП в єДокументі
+
+document.querySelectorAll(".info-field").forEach(field => {
+
+    const label = field.querySelector(".label");
+    const value = field.querySelector(".value");
+
+    if (
+        label &&
+        value &&
+        label.textContent.includes("РНОКПП")
+    ) {
+        value.textContent = userData.taxNumber;
+    }
+
+});
+
+
+    // Номер паспорта
+
+    const passportCards =
+        document.querySelectorAll(".card");
+
+    passportCards.forEach(card => {
+
+        const title =
+            card.querySelector(".card-title");
+
+        if (!title) return;
+
+
+        if (
+            title.textContent.includes(
+                "Паспорт громадянина"
+            )
+        ) {
+
+            const values =
+                card.querySelectorAll(".info-field .value");
+
+            values.forEach(value => {
+
+                const label =
+                    value.previousElementSibling;
+
+                if (
+                    label &&
+                    label.textContent.includes("Номер")
+                ) {
+
+                    value.textContent =
+                        userData.passportNumber;
+
+                }
+
+            });
+
+        }
+
+
+        if (
+            title.textContent.includes(
+                "Закордонний"
+            )
+        ) {
+
+            const values =
+                card.querySelectorAll(".info-field .value");
+
+            values.forEach(value => {
+
+                const label =
+                    value.previousElementSibling;
+
+                if (
+                    label &&
+                    label.textContent.includes("Номер")
+                ) {
+
+                    value.textContent =
+                        userData.foreignPassport;
+
+                }
+
+            });
+
+        }
+
+    });
+    
+        // ПОДПИСЬ
+    const signatureSource =
+        userData.signature || "img/signature.png";
+
+    document.querySelectorAll(
+        ".signature img, .person-sign"
+    ).forEach(img => {
+        img.src = signatureSource;
+    });
+
+    // ФОТО
+    const photoSource =
+        userData.photo || "img/facetop.png";
+
+    const photoScale =
+        Number(userData.photoScale) || 1;
+
+    const photoPositionX =
+        Number(userData.photoPositionX) || 0;
+
+    const photoPositionY =
+        Number(userData.photoPositionY) || 0;
+
+    document.querySelectorAll(
+        ".avatar, .person-photo"
+    ).forEach(img => {
+        img.src = photoSource;
+        img.style.transform =
+            `translate(${photoPositionX}%, ${photoPositionY}%) ` +
+            `scale(${photoScale})`;
+        img.style.transformOrigin = "center";
+    });
+
+}
+
+</script>
+
+  <script>
+    const slider = document.querySelector('.cards-slider');
+    const cards = document.querySelectorAll('.card');
+    const dots = document.querySelectorAll('.dots span');
+    const CARD_CONTENT_HIDE_DELAY = 300;
+    const STATUS_START_DELAY = 0;
+    const cardContentTimers = new WeakMap();
+    
+    let isScrolling = false;
+    let scrollStopTimer = null;
+    let statusStartTimer = null;
+    let scrollSession = 0;
+
+    function finishDocumentScroll(session) {
+      if (session !== scrollSession) return;
+
+      isScrolling = false;
+      slider.classList.remove("is-scrolling-docs");
+      window.clearTimeout(scrollStopTimer);
+      requestAnimationFrame(animate);
+    }
+
+    function revealAllCardContent() {
+      window.clearTimeout(statusStartTimer);
+
+      cards.forEach(card => {
+        if (card.classList.contains("actions-card")) return;
+
+        const pendingTimer = cardContentTimers.get(card);
+        if (pendingTimer) {
+          window.clearTimeout(pendingTimer);
+          cardContentTimers.delete(card);
+        }
+
+        card.classList.add("is-content-visible");
+        card.classList.remove("is-status-ready");
+      });
+    }
+
+    function updateCardContentVisibility(activeIndex) {
+      cards.forEach((card, index) => {
+        if (card.classList.contains("actions-card")) return;
+
+        const isActive = index === activeIndex;
+        const pendingTimer = cardContentTimers.get(card);
+
+        card.classList.toggle("is-current-card", isActive);
+
+        if (isActive) {
+          if (pendingTimer) {
+            window.clearTimeout(pendingTimer);
+            cardContentTimers.delete(card);
+          }
+
+          card.classList.add("is-content-visible");
+          return;
+        }
+
+        if (!card.classList.contains("is-content-visible") || pendingTimer) return;
+
+        const hideTimer = window.setTimeout(() => {
+          if (!card.classList.contains("is-current-card")) {
+            card.classList.remove("is-content-visible");
+          }
+          cardContentTimers.delete(card);
+        }, CARD_CONTENT_HIDE_DELAY);
+
+        cardContentTimers.set(card, hideTimer);
+      });
+
+      window.clearTimeout(statusStartTimer);
+      cards.forEach(card => card.classList.remove("is-status-ready"));
+
+      statusStartTimer = window.setTimeout(() => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const activeCard = cards[activeIndex];
+            if (!isScrolling && activeCard && activeCard.classList.contains("is-current-card")) {
+              activeCard.classList.add("is-status-ready");
+            }
+          });
+        });
+      }, STATUS_START_DELAY);
+    }
+    
+    let animationFrame = null;
+
+function animate() {
+    const sliderRect = slider.getBoundingClientRect();
+    const sliderCenter = sliderRect.left + sliderRect.width / 2;
+
+    let bestIndex = 0;
+    let bestDistance = Infinity;
+
+    cards.forEach((card, index) => {
+        const rect = card.getBoundingClientRect();
+        const cardCenter = rect.left + rect.width / 2;
+
+        const distance = Math.abs(sliderCenter - cardCenter);
+
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            bestIndex = index;
+        }
+
+        let t = distance / (rect.width * 1.2);
+        t = Math.min(t, 1);
+
+        const scaleY = 1 - 0.135 * t;
+        const translateY = 44 * t;
+
+        card.style.transform =
+            `translate3d(0, ${translateY}px, 0) scaleY(${scaleY})`;
+
+        card.style.opacity = "1";
+    });
+
+    if (!isScrolling) {
+        updateCardContentVisibility(bestIndex);
+    }
+
+if (isScrolling) {
+    animationFrame = requestAnimationFrame(() => {
+        animationFrame = null;
+        animate();
+    });
+}
+}
+    
+    // запускаем анимацию при скролле
+slider.addEventListener("scroll", () => {
+    isScrolling = true;
+
+    const session = ++scrollSession;
+
+    slider.classList.add("is-scrolling-docs");
+    revealAllCardContent();
+
+    window.clearTimeout(scrollStopTimer);
+
+    scrollStopTimer = window.setTimeout(() => {
+        finishDocumentScroll(session);
+    }, 160);
+
+    if (!animationFrame) {
+        animationFrame = requestAnimationFrame(() => {
+            animationFrame = null;
+            animate();
+        });
+    }
+});
+    </script>    
+
+    <script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/service-worker.js");
+  }
+</script>
+
+<script>
+const dots2 = document.querySelectorAll(".dot");
+
+// Универсальная функция определения размера точки
+function getDotClass(i, active, total) {
+    let start = active - 1;
+
+    if (start < 0) start = 0;
+    if (start > total - 3) start = total - 3;
+
+    let end = start + 2;
+
+    if (i >= start && i <= end) {
+        return i === active ? "active" : "standard";
+    }
+
+    let dist = 0;
+    if (i < start) dist = start - i;
+    else if (i > end) dist = i - end;
+
+    if (dist === 1) return "smaller";
+    if (dist >= 2) return "smallest";
+
+    return "standard";
+}
+
+// обновление точек
+function updateDotsCorrect(activeIndex) {
+    const total = dots2.length;
+    dots2.forEach((dot, i) => {
+        dot.className = "dot " + getDotClass(i, activeIndex, total);
+    });
+}
+
+// ВКЛЮЧАЕМ ПРИ АНИМАЦИИ ТВОИХ КАРТОЧЕК
+function updateActiveFromCards() {
+    const sliderRect = slider.getBoundingClientRect();
+    const sliderCenter = sliderRect.left + sliderRect.width / 2;
+
+    let bestIndex = 0;
+    let bestDistance = Infinity;
+
+    cards.forEach((card, index) => {
+        const rect = card.getBoundingClientRect();
+        const cardCenter = rect.left + rect.width / 2;
+
+        const distance = Math.abs(sliderCenter - cardCenter);
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            bestIndex = index;
+        }
+    });
+
+    updateDotsCorrect(bestIndex);
+}
+
+
+
+
+slider.addEventListener("scroll", updateActiveFromCards);
+window.addEventListener("load", updateActiveFromCards);
+</script>
+
+<canvas id="gradCanvas" width="1" height="1" style="display:none;"></canvas>
+
+<script>
+let pass = "";
+const dotsi = document.querySelectorAll(".lock-dots span");
+const pad = document.querySelectorAll(".lock-pad button");
+const lock = document.getElementById("lockScreen");
+
+pad.forEach(btn => {
+    btn.onclick = () => {
+        if (btn.classList.contains("del")) {
+            pass = pass.slice(0, -1);
+        } else if (btn.classList.contains("face")) {
+            pass = "0000"; // мгновенный вход
+        } else {
+            if (pass.length < 4) pass += btn.innerText;
+        }
+
+        dotsi.forEach((d, i) => d.classList.toggle("filled", i < pass.length));
+
+        if (pass.length === 4) {
+    lock.style.opacity = "0";
+    lock.style.transition = "0.4s";
+
+    setTimeout(() => {
+        lock.remove();
+        const appScreen = document.querySelector(".screen");
+        if (appScreen) appScreen.classList.remove("locked");
+    }, 400);
+}
+
+    };
+});
+</script>
+
+<script>
+const tabs = {
+  feed: document.getElementById("tab-feed"),
+  docs: document.getElementById("tab-docs"),
+  ai: document.getElementById("tab-ai"),
+  services: document.getElementById("tab-services"),
+  menu: document.getElementById("tab-menu")
+};
+
+const notifySlider = document.querySelector(".notify-slider");
+const notifyCards = notifySlider
+  ? Array.from(notifySlider.querySelectorAll(".notify-card"))
+  : [];
+const notifyDots = Array.from(document.querySelectorAll(".notify-dots span"));
+
+function updateNotifyDots() {
+  if (!notifySlider || !notifyCards.length || !notifyDots.length) return;
+
+  let activeIndex = 0;
+  let closestDistance = Infinity;
+
+  notifyCards.forEach((card, index) => {
+    const targetLeft = Math.max(
+      0,
+      card.offsetLeft - (notifySlider.clientWidth - card.offsetWidth) / 2
+    );
+    const distance = Math.abs(notifySlider.scrollLeft - targetLeft);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      activeIndex = index;
+    }
+  });
+
+  notifyDots.forEach((dot, index) => {
+    dot.classList.toggle("active", index === activeIndex);
+  });
+}
+
+if (notifySlider) {
+  notifySlider.scrollLeft = 0;
+  notifySlider.addEventListener("scroll", updateNotifyDots, { passive: true });
+}
+
+notifyDots.forEach((dot, index) => {
+  dot.addEventListener("click", () => {
+    if (!notifySlider || !notifyCards[index]) return;
+
+    const card = notifyCards[index];
+    const targetLeft = Math.max(
+      0,
+      card.offsetLeft - (notifySlider.clientWidth - card.offsetWidth) / 2
+    );
+    notifySlider.scrollTo({ left: targetLeft, behavior: "smooth" });
+  });
+});
+
+window.addEventListener("resize", updateNotifyDots);
+updateNotifyDots();
+
+function updateNavIcons(activeTab) {
+  const navItems = {
+    feed: document.getElementById("btn-feed"),
+    docs: document.getElementById("btn-docs"),
+    ai: document.getElementById("btn-diia-ai"),
+    services: document.getElementById("btn-services"),
+    menu: document.getElementById("btn-menu")
+  };
+
+  for (const [name, item] of Object.entries(navItems)) {
+    if (!item) continue;
+
+    const img = item.querySelector("img");
+
+    // Дія.AI пока не меняем
+    if (name === "ai") continue;
+
+    // У Стрічки пока только одна иконка
+    if (!img.dataset.active || !img.dataset.inactive) continue;
+
+    img.src = name === activeTab
+      ? img.dataset.active
+      : img.dataset.inactive;
+  }
+}
+
+function showTab(name) {
+  if (name !== "docs" && tabs.docs.classList.contains("active")) {
+    resetQrCardToFront();
+  }
+
+  for (const key in tabs) {
+    tabs[key].classList.remove("active");
+  }
+
+  tabs[name].classList.add("active");
+
+  updateNavIcons(name);
+
+  // остальной код...
+  if (name === "feed" && notifySlider) {
+    notifySlider.scrollLeft = 0;
+    updateNotifyDots();
+  }
+    // 🔥 ВАЖНО
+  if (name === "docs") {
+    requestAnimationFrame(() => {
+      initStatusScroll();
+    });
+  }
+  const bg = document.querySelector(".diia-bg");
+  if (bg) {
+    const lightMode = name !== "docs";
+    bg.classList.toggle("light", lightMode);
+    if (window.diiaBackgroundAnimation) {
+      lightMode ? window.diiaBackgroundAnimation.pause()
+                : window.diiaBackgroundAnimation.goToAndPlay(0, true);
+    }
+  }
+}
+
+// навбар кнопки
+document.getElementById("btn-feed").onclick = () => showTab("feed");
+document.getElementById("btn-docs").onclick = () => showTab("docs");
+document.getElementById("btn-diia-ai").onclick = () => showTab("ai");
+document.getElementById("btn-services").onclick = () => showTab("services");
+document.getElementById("btn-menu").onclick = () => showTab("menu");
+
+// начальный фон — светлый (feed по умолчанию)
+const initBg = document.querySelector(".diia-bg");
+if (initBg) {
+  initBg.classList.add("light");
+}
+updateNavIcons("feed");
+</script>
+
+<script>
+let qrSourceCard = null;
+let qrCardForFlip = null;
+let qrOverlayForFlip = null;
+let qrCloseTimeout = null;
+
+function resetQrCardToFront() {
+    window.clearTimeout(qrCloseTimeout);
+    qrCloseTimeout = null;
+
+    document
+        .querySelectorAll("#tab-docs .card")
+        .forEach(card => {
+            card.classList.remove("is-flipped", "is-returning");
+        });
+
+    document.querySelector(".cards-slider")?.classList.remove("qr-open");
+    document.getElementById("tab-docs")?.classList.remove("qr-open");
+
+    clearInterval(qrInterval);
+    switchCodeMode("qr");
+    qrSourceCard = null;
+}
+
+function prepareQrCardForFlip() {
+    const qrOverlay = document.getElementById("qrOverlay");
+
+    if (!qrOverlay) return;
+
+    qrCardForFlip = qrOverlay.querySelector(".qr-card");
+
+    if (!qrCardForFlip) return;
+
+    qrCardForFlip.classList.add("card-back");
+    qrCardForFlip.setAttribute("onclick", "closeQrCard(event)");
+    qrOverlayForFlip = qrOverlay;
+
+    document.querySelectorAll(
+        ".cards-slider > .card:not(.actions-card)"
+    ).forEach(card => {
+        const inner = document.createElement("div");
+        const front = document.createElement("div");
+
+        inner.className = "card-flip-inner";
+        front.className = "card-front";
+
+        while (card.firstChild) {
+            front.appendChild(card.firstChild);
+        }
+
+        inner.appendChild(front);
+        card.appendChild(inner);
+    });
+}
+
+function renderBarcode() {
+    const barcodeBars =
+        qrCardForFlip?.querySelector(".barcode-bars");
+
+    const barcodeNumber =
+        qrCardForFlip?.querySelector(".barcode-number");
+
+    if (!barcodeBars || !barcodeNumber) return;
+
+    const value = String(
+        userData.taxNumber || "3677421055"
+    );
+
+    const digits = value.replace(/\D/g, "") || "3677421055";
+    const barcodeDigits =
+        (digits + digits).slice(0, 13);
+
+    const grouped =
+        `${barcodeDigits.slice(0, 4)} ` +
+        `${barcodeDigits.slice(4, 8)} ` +
+        `${barcodeDigits.slice(8, 13)}`;
+    let seed = [...digits].reduce(
+        (total, digit) => total + Number(digit),
+        17
+    );
+
+    const nextRandom = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+    };
+
+    const runs = [
+        { black: true, width: 2 },
+        { black: false, width: 2 }
+    ];
+
+    [...barcodeDigits].forEach(() => {
+        for (let repeat = 0; repeat < 2.3; repeat++) {
+            runs.push({
+                black: true,
+                width: 1 + Math.floor(nextRandom() * 6.3)
+            });
+
+            runs.push({
+                black: false,
+                width: 1 + Math.floor(nextRandom() * 2)
+            });
+        }
+    });
+
+    runs.push(
+        { black: true, width: 2 },
+        { black: false, width: 2 },
+        { black: true, width: 2 }
+    );
+
+    barcodeBars.innerHTML = "";
+
+    runs.forEach(run => {
+        const bar = document.createElement("span");
+
+        bar.style.flex = String(run.width);
+        bar.style.background = run.black ? "#000" : "#fff";
+
+        barcodeBars.appendChild(bar);
+    });
+
+    barcodeNumber.textContent = grouped;
+}
+
+function switchCodeMode(mode, event) {
+    if (event) {
+        event.stopPropagation();
+    }
+
+    if (!qrCardForFlip) return;
+
+    const qrVisual = qrCardForFlip.querySelector("#qrVisual");
+    const barcodeVisual = qrCardForFlip.querySelector("#barcodeVisual");
+    const actions = qrCardForFlip.querySelectorAll(".qr-action");
+
+    if (!qrVisual || !barcodeVisual) return;
+
+    const showBarcode = mode === "barcode";
+
+    qrCardForFlip.classList.toggle(
+        "barcode-mode",
+        showBarcode
+    );
+
+    qrVisual.hidden = showBarcode;
+    barcodeVisual.hidden = !showBarcode;
+
+    actions.forEach(action => {
+        action.classList.remove("active");
+    });
+
+    const activeAction = qrCardForFlip.querySelector(
+        showBarcode
+            ? ".qr-action:nth-child(2)"
+            : ".qr-action:nth-child(1)"
+    );
+
+    if (activeAction) {
+        activeAction.classList.add("active");
+    }
+
+    if (showBarcode) {
+        renderBarcode();
+    }
+}
+
+function showQrCard(sourceCard) {
+
+    if (!sourceCard || !qrCardForFlip) return;
+
+    if (!sourceCard.classList.contains("is-current-card")) return;
+
+    const inner = sourceCard.querySelector(".card-flip-inner");
+
+    if (!inner || sourceCard.classList.contains("is-flipped")) return;
+
+    window.clearTimeout(qrCloseTimeout);
+    qrCloseTimeout = null;
+
+qrSourceCard = sourceCard;
+inner.appendChild(qrCardForFlip);
+
+const qrContainer = document.getElementById("qrCode");
+
+if (qrContainer) {
+    qrContainer.innerHTML = "";
+
+    const qrText = sourceCard.classList.contains("e-document-card")
+        ? `UA1:NCFOXN%TSMAHN-HJRCQ%NA7L1IA.%Q099B C 435G86NRIQMSW1C9B5NMO1U%OM:UC*GP.T6FT5D75W9AAAB7648$Q0$CD/E3.C+FES2C6/D.CLH5RY85L2NOGRBGC50P/ LAU8DBD7.GK-2GAGV*LO6VFGR3MMNRO7N13LE:L61JAAHA/SUV-2*%BE9E5DVV*LSJ3+.9UBM4DL*J2- EZPO84BAVAA+QFQP7FNU2MJFJ%Z82KRKMV1PRIC35JL0C55 8K:H8:2:P8U2MRIH%83.GJ2V4DB5S*I01H8JF54PG%8L$06KN9FH.KJIGFUC7 X43JKTA1EUBN9OH-UU/VVDICOG7F1:M1Z:5PGN$9FSDWO$F1.2DA53ERPZE61OQRFW2ILMEJ14XW7M6SE9E:NUMZBUEHP:28SGEH6YSNOI94SI*QHAT1TU1NX1XVHX$9KPHVUU H1XPM0W5%T5PN1.T1CY5 WUQRELS4-:SK913-S-YN$YGBPIRZUNC0SA7T5MMC2HJP7NV:59/G9XQD6CEURR3KE2VSXH1$$O92SP8KT47BOMC/F0GPJVJNCSKEN5EUG.C96J4AOTKQ998YBWHV2NC3L 5EII4O6F5SOZDZFRNO4NKV 0H%K8-/8EBL/7U`
+        : "https://diia.app/documents/internal-passport/20080112-00172-2025-11-17/verify/2c102ecc-d491-45f2-bc25-bc6ebda87987";
+
+    new QRCode(qrContainer, {
+        text: qrText,
+        width: 260,
+        height: 300,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+    });
+}
+
+    const qrTimer = qrCardForFlip.querySelector(".qr-timer");
+
+if (qrTimer) {
+    qrTimer.style.display =
+        sourceCard.classList.contains("e-document-card")
+            ? "none"
+            : "";
+}
+
+const qrActions = qrCardForFlip.querySelector(".qr-actions");
+
+if (qrActions) {
+    qrActions.style.display =
+        sourceCard.classList.contains("e-document-card")
+            ? "none"
+            : "";
+}
+
+const isEDocument =
+    sourceCard.classList.contains("e-document-card");
+
+qrCardForFlip.classList.toggle(
+    "e-document-qr",
+    isEDocument
+);
+
+    if (qrOverlayForFlip) {
+        qrOverlayForFlip.remove();
+    }
+
+    sourceCard.classList.remove("is-returning");
+    sourceCard.classList.add("is-flipped");
+
+    document
+    .querySelector(".cards-slider")
+    .classList.add("qr-open");
+
+    document
+        .getElementById("tab-docs")
+        ?.classList.add("qr-open");
+
+    startQrTimer();
+}
+
+function closeQrCard(event) {
+    if (event) {
+        event.stopPropagation();
+    }
+
+    if (qrSourceCard) {
+        const closingCard = qrSourceCard;
+        closingCard.classList.remove("is-flipped");
+        closingCard.classList.add("is-returning");
+
+        window.clearTimeout(qrCloseTimeout);
+        qrCloseTimeout = window.setTimeout(() => {
+            closingCard.classList.remove("is-returning");
+
+            document
+                .querySelector(".cards-slider")
+                ?.classList.remove("qr-open");
+
+            document
+                .getElementById("tab-docs")
+                ?.classList.remove("qr-open");
+
+            switchCodeMode("qr");
+            if (qrSourceCard === closingCard) {
+                qrSourceCard = null;
+            }
+            qrCloseTimeout = null;
+        }, 450);
+    }
+
+    clearInterval(qrInterval);
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    prepareQrCardForFlip
+);
+</script>
+
+
+<script>
+window.addEventListener("load", () => {
+    const welcome = document.getElementById("welcomeScreen");
+    if (!welcome) return;
+
+    // сколько показывать экран "Привіт"
+    setTimeout(() => {
+        welcome.classList.add("fade-out");
+        setTimeout(() => welcome.remove(), 200);
+    }, 500);
+});
+</script>
+
+<!-- OVERLAY BACKGROUND (blur) -->
+<div id="dialog-overlay" class="dialog-overlay">
+</div>
+
+<!-- POPUP DIIA -->
+<div id="dialog" class="dialog">
+    <button class="dialog-close">×</button>
+
+    <div class="dialog-emoji">😞</div>
+
+    <div class="dialog-text">
+        На жаль,<br>
+        сталася помилка
+    </div>
+
+    <button class="dialog-action">Спробувати ще</button>
+</div>
+
+<script>
+
+const dialog = document.getElementById("dialog");
+const overlay = document.getElementById("dialog-overlay");
+const closeBtn = document.querySelector(".dialog-close");
+
+function openDialog() {
+    event.stopPropagation(); // ⛔ БЛОКИРУЕМ открытие ошибки
+    overlay.classList.add("show");
+    dialog.classList.add("show");
+}
+
+function closeDialog() {
+    overlay.classList.remove("show");
+    dialog.classList.remove("show");
+}
+
+closeBtn.addEventListener("click", closeDialog);
+overlay.addEventListener("click", closeDialog); // закрытие по тапу вне окна
+А</script>
+
+<div id="yellowTicker" class="yellow-ticker">
+    <div class="ticker-scroll">
+        <span>Немає доступу до інтернету. Дані не оновлюються •&nbsp;</span>
+        <span>Немає доступу до інтернету. Дані не оновлюються •&nbsp;</span>
+    </div>
+</div>
+
+<script>
+  const addDocBtn = document.querySelector(".add-doc");
+const yellowTicker = document.getElementById("yellowTicker");
+
+let tickerShown = false;
+
+addDocBtn.addEventListener("click", () => {
+    tickerShown = !tickerShown;
+
+    if (tickerShown) {
+        yellowTicker.classList.add("show");
+    } else {
+        yellowTicker.classList.remove("show");
+    }
+});
+
+</script>
+
+<script>
+function updateStatusText() {
+  const now = new Date();
+
+  now.setMinutes(now.getMinutes() - 1);
+  now.setHours(now.getHours() - 0);
+
+  const pad = n => String(n).padStart(2, "0");
+
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const date = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
+
+  const text = `Документ оновлено о ${time} | ${date} •\u00A0`;
+  const taxText = `${text}Перевірено Державною податковою службою •\u00A0`;
+
+  document
+    .querySelectorAll(".status-updated:not(.tax-status-updated) .status-text")
+    .forEach(span => {
+      span.textContent = text;
+    });
+
+  document
+    .querySelectorAll(".tax-status-updated .status-text")
+    .forEach(span => {
+      span.textContent = taxText;
+    });
+}
+
+// 🔥 ГЛАВНОЕ
+document.addEventListener("DOMContentLoaded", updateStatusText);
+</script>
+
+
+<script>
+function initStatusScroll() {
+  const SPEED = 40; // px/сек — ОДИНАКОВО ДЛЯ ВСЕХ
+
+  document.querySelectorAll(".status, .full-status").forEach(status => {
+    const wrap = status.querySelector(".scroll-wrapper");
+    if (!wrap) return;
+
+    if (
+      wrap.dataset.statusInitialized === "true" ||
+      wrap.dataset.statusInitializing === "true"
+    ) return;
+
+    wrap.dataset.statusInitializing = "true";
+
+    wrap.querySelectorAll("[data-status-copy]").forEach(copy => {
+      copy.remove();
+    });
+
+    const spans = wrap.querySelectorAll(".status-text");
+    if (spans.length < 2) {
+      delete wrap.dataset.statusInitializing;
+      return;
+    }
+
+    const text = spans[0];
+
+    // даём браузеру пересчитать размеры
+    requestAnimationFrame(() => {
+      wrap.style.animation = "none";
+      void wrap.offsetWidth;
+
+      const textWidth = text.offsetWidth;
+
+      if (!textWidth) {
+        delete wrap.dataset.statusInitializing;
+        return;
+      }
+
+      const copiesNeeded =
+        Math.ceil(status.clientWidth / textWidth) + 2;
+
+      while (wrap.querySelectorAll(".status-text").length < copiesNeeded) {
+        const copy = text.cloneNode(true);
+
+        copy.dataset.statusCopy = "true";
+
+        wrap.appendChild(copy);
+      }
+
+      const distance = textWidth;
+      const duration = distance / SPEED;
+
+      wrap.style.setProperty(
+        "--status-scroll-distance",
+        `-${distance}px`
+      );
+
+      wrap.style.animation = `scrollText ${duration}s linear infinite`;
+      wrap.dataset.statusInitialized = "true";
+      delete wrap.dataset.statusInitializing;
+    });
+  });
+}
+
+function startStatusScroll() {
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(initStatusScroll);
+  } else {
+    initStatusScroll();
+  }
+}
+
+window.addEventListener("load", startStatusScroll);
+
+window.addEventListener("pageshow", event => {
+  if (event.persisted) {
+    startStatusScroll();
+  }
+});
+</script>
+
+<!-- ===== DOCUMENT ACTIONS SHEET ===== -->
+<div id="sheetOverlay" class="sheet-overlay"></div>
+
+<div id="docSheet" class="doc-sheet">
+
+  <!-- ВЕРХНИЙ ПРЯМОУГОЛЬНИК -->
+  <div class="sheet-main">
+
+    <div class="sheet-item" id="openFullInfo">
+      <img src="img/svg/diia_ic_doc_stack.svg">
+      <span>Повна інформація</span>
+    </div>
+
+    <div class="sheet-item">
+      <img src="img/svg/ic_homedoc.svg">
+      <span>Витяг про місце проживання</span>
+    </div>
+
+    <div class="sheet-item no-divider">
+      <img src="img/svg/ic_star.svg">
+      <span>Оцінити документ</span>
+    </div>
+
+    <div class="sheet-item danger no-divider" id="reorderDocsBtn">
+      <img src="img/svg/ic_doc_reorder.svg">
+      <span>Змінити порядок документів</span>
+    </div>
+
+    <div class="sheet-item no-divider">
+      <img src="img/svg/ic_doc_faq.svg">
+      <span>Питання та відповіді</span>
+    </div>
+
+    <div class="sheet-divider-full"></div>
+
+<!-- ACTION BUTTONS (QR / BARCODE) -->
+<div class="sheet-actions">
+  <div class="sheet-action">
+    <img src="img/svg/ic_qr_white.svg" alt="">
+    <span>QR-код</span>
+  </div>
+
+  <div class="sheet-action">
+    <img src="img/svg/ic_barcode_white.svg" alt="">
+    <span>Штрихкод</span>
+  </div>
+</div>
+
+
+  </div>
+
+  <!-- НИЖНИЙ ПРЯМОУГОЛЬНИК -->
+  <div class="sheet-footer">
+    <button class="sheet-close">Закрити</button>
+  </div>
+
+</div>
+
+
+<script>
+const sheet = document.getElementById("docSheet");
+const sheetOverlay = document.getElementById("sheetOverlay");
+const reorderBtn = document.getElementById("reorderDocsBtn");
+const closeSheetBtn = document.querySelector(".sheet-close");
+
+// открытие по ТРЁМ ТОЧКАМ
+document.querySelectorAll(".menu-btn").forEach(btn => {
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    sheet.classList.add("show");
+    sheetOverlay.classList.add("show");
+  });
+});
+
+// закрытие
+function closeSheet() {
+  sheet.classList.remove("show");
+  sheetOverlay.classList.remove("show");
+}
+
+sheetOverlay.addEventListener("click", closeSheet);
+closeSheetBtn.addEventListener("click", closeSheet);
+
+// 🔥 кнопка "Змінити порядок документів"
+reorderBtn.addEventListener("click", () => {
+  closeSheet();
+  openDialog(); // ТВОЯ существующая ошибка
+});
+</script>
+
+<!-- FULL INFO OVERLAY -->
+<div id="fullInfoOverlay" class="sheet-overlay"></div>
+
+<!-- FULL INFO SHEET -->
+<div id="fullInfoSheet" class="full-info-sheet">
+
+  <div class="full-info-header">
+    <div class="sheet-handle"></div>
+  </div>
+
+  <div class="full-info-content">
+
+  <!-- TITLE -->
+  <div class="full-title">
+    Паспорт громадянина<br>України
+  </div>
+
+  <!-- DOCUMENT NUMBER -->
+  <div class="doc-number">
+    030616415
+    <img src="img/menu/ic_copy.svg">
+  </div>
+
+  <!-- STATUS -->
+<!-- тут должен быть статус как например в картке платника податкив, паспорте-->
+<!-- FULL INFO STATUS -->
+<div class="full-info-status">
+  <div class="full-info-status-track">
+    <span class="full-info-status-text"></span>
+    <span class="full-info-status-text"></span>
+  </div>
+</div>
+
+
+
+
+
+
+
+  <!-- MAIN CARD -->
+  <div class="info-main-card">
+
+    <div class="person-name">
+      <span class="ua">Король Данило<br>Денисович </span>
+      <span class="en">Korol Danylo</span>
+    </div>
+
+    <div class="person-row">
+      <div class="person-photo-frame">
+        <img src="img/facetop.png" class="person-photo">
+      </div>
+
+
+      <div class="person-info">
+        <div class="label">
+          <span class="ua">Дата<br>народження:</span>
+          <span class="en">Date of birth</span>
+        </div>
+        <div class="value">12.01.2008</div>
+
+        <img src="img/signature.png" class="person-sign">
+      </div>
+    </div>
+
+  </div>
+
+  <div class="info-card info-secondary-card">
+  <div class="info-grid">
+    <!-- ROW 1 -->
+    <div class="info-cell label">
+      <span class="ua">Стать:</span>
+      <span class="en">Sex</span>
+    </div>
+    <div class="info-cell value">
+      Ч<br><span class="en">M</span>
+    </div>
+
+    <!-- ROW 2 -->
+    <div class="info-cell label">
+      <span class="ua">Громадянство:</span>
+      <span class="en">Nationality</span>
+    </div>
+    <div class="info-cell value">
+      Україна<br><span class="en">Ukraine</span>
+    </div>
+  </div>
+  </div>
+
+  <!-- ISSUE / EXPIRY / AUTHORITY CARD -->
+<div class="info-card info-issue-card">
+  <div class="info-grid-rows">
+
+    <!-- Date of issue -->
+    <div class="info-cell label">
+      <span class="ua">Дата видачі:</span>
+      <span class="en">Date of issue</span>
+    </div>
+    <div class="info-cell value">
+      17.11.2025
+    </div>
+
+    <!-- Date of expiry -->
+    <div class="info-cell label">
+      <span class="ua">Дійсний до:</span>
+      <span class="en">Date of expiry</span>
+    </div>
+    <div class="info-cell value">
+      17.11.2035
+    </div>
+
+    <!-- Authority -->
+    <div class="info-cell label">
+      <span class="ua">Орган, що видав:</span>
+      <span class="en">Authority</span>
+    </div>
+    <div class="info-cell value">
+      8012
+    </div>
+
+    </div>
+    </div>
+
+    <!-- RNOKPP CARD -->
+<div class="info-card info-rnokpp-card">
+
+  <!-- RNOKPP ROW -->
+  <div class="info-grid-rnokpp">
+    <div class="info-cell label">
+      <span class="ua">РНОКПП (ІПН):</span>
+      <span class="en">Individual Tax Number</span>
+    </div>
+
+    <div class="info-cell value copy-row">
+      <span class="copy-value">3677421055</span>
+      <button class="copy-btn">
+        <img src="img/menu/ic_copy.svg" alt="copy">
+      </button>
+    </div>
+  </div>
+
+  <!-- VERIFICATION TEXT -->
+  <div class="rnokpp-verify">
+    <div class="ua">
+      Пройшов перевірку Державною податковою службою 14.12.2025
+    </div>
+    <div class="en">
+      Verified by State Tax Service on 14.12.2025
+    </div>
+  </div>
+
+</div>
+
+<!-- RECORD / BIRTH / ADDRESS / REGISTRATION CARD -->
+<div class="info-card info-record-card">
+
+  <div class="info-grid-rows">
+
+    <!-- Record No -->
+    <div class="info-cell label">
+      <span class="ua">Запис № (УНЗР):</span>
+      <span class="en">Record No.</span>
+    </div>
+
+    <div class="info-cell value copy-row">
+      <span class="copy-value">20080112-00172</span>
+      <button class="copy-btn">
+        <img src="img/menu/ic_copy.svg" alt="copy">
+      </button>
+    </div>
+
+    <!-- Place of birth -->
+    <div class="info-cell label">
+      <span class="ua">Місце народження:</span>
+      <span class="en">Place of birth</span>
+    </div>
+
+    <div class="info-cell value">
+      М. КИЇВ УКРАЇНА
+    </div>
+
+    <!-- Legal address -->
+    <div class="info-cell label">
+      <span class="ua">Місце проживання:</span>
+      <span class="en">Legal address</span>
+    </div>
+
+    <div class="info-cell value multiline">
+      УКРАЇНА М. КИЇВ ВУЛ. МИКОЛИ ЗАКРЕВСЬКОГО<br>
+      БУД. 101 КВ. 139
+    </div>
+
+    <!-- Registration date -->
+    <div class="info-cell label">
+      <span class="ua">Дата реєстрації:</span>
+      <span class="en">Registered on</span>
+    </div>
+
+    <div class="info-cell value">
+      22.02.2008
+    </div>
+
+  </div>
+</div>
+
+<!-- QR CARD -->
+<!-- QR CARD -->
+<div class="qr-card">
+
+  <div class="qr-timer">
+    Код дійсний ще <span id="qrTimer">2:14</span> хв
+  </div>
+
+  <div class="qr-image">
+    <div id="qrCode"></div>
+  </div>
+
+  <div class="qr-actions">
+    <div class="qr-action active">
+      <div class="qr-circle black">
+        <img src="img/svg/ic_qr_white.svg">
+      </div>
+      <span>QR-код</span>
+    </div>
+
+    <div class="qr-action">
+      <div class="qr-circle gray">
+        <img src="img/svg/ic_barcode_white.svg" class="barcode-icon">
+      </div>
+      <span>Штрихкод</span>
+    </div>
+  </div>
+
+
+
+</div>
+
+
+
+
+</div>
+
+
+
+
+</div>
+
+<script>
+  const openFullInfoBtn = document.getElementById("openFullInfo");
+const fullInfoSheet = document.getElementById("fullInfoSheet");
+const fullInfoOverlay = document.getElementById("fullInfoOverlay");
+
+openFullInfoBtn.addEventListener("click", () => {
+  // закрываем action sheet
+  sheet.classList.remove("show");
+  sheetOverlay.classList.remove("show");
+
+  // открываем full info
+  setTimeout(() => {
+
+  fullInfoSheet.classList.add("show");
+  fullInfoOverlay.classList.add("show");
+
+  initStatusScroll(); // ← ВОТ СЮДА, БЛЯХА
+}, 150);
+
+});
+
+// закрытие
+fullInfoOverlay.addEventListener("click", () => {
+  fullInfoSheet.classList.remove("show");
+  fullInfoOverlay.classList.remove("show");
+});
+
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - 36);
+  now.setHours(now.getHours() - 4);
+
+  const pad = n => String(n).padStart(2, "0");
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const date = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
+
+  const text = `Документ оновлено о ${time} | ${date} •\u00A0`;
+
+  document
+    .querySelectorAll(".full-info-status-text")
+    .forEach(el => el.textContent = text);
+});
+</script>
+
+
+
+
+
+
+<script src="qrcode.min.js"></script>
+
+
+<script>
+  let qrInterval;
+
+function startQrTimer() {
+    clearInterval(qrInterval);
+
+    let seconds = 179; // 3 минуты
+
+    updateTimer();
+
+    qrInterval = setInterval(() => {
+
+        seconds--;
+
+        if (seconds < 0) {
+            clearInterval(qrInterval);
+
+            // если нужно начать заново
+            seconds = 179;
+            startQrTimer();
+            return;
+        }
+
+        updateTimer();
+
+    }, 1000);
+
+    function updateTimer() {
+        const min = Math.floor(seconds / 60);
+        const sec = seconds % 60;
+
+        document.getElementById("qrTimer").textContent =
+            `${min}:${sec.toString().padStart(2, "0")}`;
+    }
+}
+</script>
+
+<script>
+const fullSheet = document.getElementById("fullInfoSheet");
+const fullContent = fullSheet.querySelector(".full-info-content");
+
+let startY = 0;
+let currentY = 0;
+let dragging = false;
+let canDragToClose = false;
+
+fullSheet.addEventListener("touchstart", (e) => {
+  if (!fullSheet.classList.contains("show")) return;
+
+  startY = e.touches[0].clientY;
+  currentY = startY;
+  dragging = false;
+
+  // ✅ можно тянуть вниз для закрытия ТОЛЬКО если контент вверху
+  canDragToClose = (fullContent.scrollTop <= 0);
+
+  fullSheet.style.transition = "none";
+}, { passive: true });
+
+fullSheet.addEventListener("touchmove", (e) => {
+  if (!fullSheet.classList.contains("show")) return;
+
+  currentY = e.touches[0].clientY;
+  const diff = currentY - startY;
+
+  // если во время жеста контент уже не вверху — запрещаем закрытие
+  if (fullContent.scrollTop > 0) canDragToClose = false;
+
+  // ✅ начинаем закрытие только при свайпе ВНИЗ и только если можно
+  if (diff > 0 && canDragToClose) {
+    dragging = true;
+    // важно: отменяем прокрутку страницы, иначе будет дергаться
+    e.preventDefault();
+    fullSheet.style.transform = `translateX(-50%) translateY(${diff}px)`;
+  }
+}, { passive: false });
+
+fullSheet.addEventListener("touchend", () => {
+  if (!fullSheet.classList.contains("show")) return;
+
+  fullSheet.style.transition = "transform 0.25s ease";
+
+  if (dragging && (currentY - startY > 120)) {
+    closeFullInfo();
+  } else {
+    fullSheet.style.transform = "translateX(-50%) translateY(0)";
+  }
+
+  startY = currentY = 0;
+  dragging = false;
+  canDragToClose = false;
+}, { passive: true });
+
+function closeFullInfo() {
+  fullSheet.classList.remove("show");
+  document.getElementById("fullInfoOverlay").classList.remove("show");
+  fullSheet.style.transform = "translateX(-50%) translateY(0)";
+}
+</script>
+
+<script>
+
+function generateTaxNumber() {
+
+    let number = "";
+
+    for (let i = 0; i < 10; i++) {
+        number += Math.floor(Math.random() * 10);
+    }
+
+    document.getElementById("regTaxNumber").value = number;
+}
+
+function generatePassportNumber() {
+
+    let number = "";
+
+    for (let i = 0; i < 9; i++) {
+        number += Math.floor(Math.random() * 10);
+    }
+
+    document.getElementById("regPassportNumber").value = number;
+}
+
+function generateForeignPassport() {
+
+    const letters = "ABCDEFHKMNPRUVY";
+
+    let result = "";
+
+    result += letters[
+        Math.floor(Math.random() * letters.length)
+    ];
+
+    result += letters[
+        Math.floor(Math.random() * letters.length)
+    ];
+
+    for (let i = 0; i < 6; i++) {
+        result += Math.floor(Math.random() * 10);
+    }
+
+    document.getElementById("regForeignPassport").value =
+        result;
+}
+
+function generateAllNumbers() {
+
+    generateTaxNumber();
+    generatePassportNumber();
+    generateForeignPassport();
+
+}
+
+</script>
+
+<script>
+  function showFieldError(input, message) {
+
+    input.classList.add("input-error");
+
+    const errorAnchor =
+        input.closest(".input-with-random") || input;
+
+    let error =
+        errorAnchor.nextElementSibling;
+
+    if (
+        error &&
+        !error.classList.contains("error-message")
+    ) {
+        error = null;
+    }
+
+    if (!error) {
+
+        error =
+            document.createElement("div");
+
+        error.className =
+            "error-message";
+
+        errorAnchor.insertAdjacentElement(
+            "afterend",
+            error
+        );
+
+    }
+
+    error.textContent = message;
+}
+
+function clearFieldError(input) {
+
+    input.classList.remove("input-error");
+
+    const errorAnchor =
+        input.closest(".input-with-random") || input;
+
+    const error =
+        errorAnchor.nextElementSibling;
+
+    if (
+        error &&
+        error.classList.contains("error-message")
+    ) {
+        error.remove();
+    }
+}
+
+function validateRegistration() {
+
+    let valid = true;
+
+
+    const fields = [
+
+        {
+            id: "regLastName",
+            message: "Введіть прізвище"
+        },
+
+        {
+            id: "regFirstName",
+            message: "Введіть ім'я"
+        },
+
+        {
+            id: "regMiddleName",
+            message: "Введіть по батькові"
+        },
+
+        {
+            id: "regBirthDate",
+            message: "Введіть дату народження"
+        },
+
+        {
+            id: "regTaxNumber",
+            message: "Введіть РНОКПП"
+        },
+
+        {
+            id: "regPassportNumber",
+            message: "Введіть номер паспорта"
+        },
+
+        {
+            id: "regForeignPassport",
+            message: "Введіть номер закордонного паспорта"
+        }
+
+    ];
+
+
+    fields.forEach(field => {
+
+        const input =
+            document.getElementById(field.id);
+
+        if (!input) return;
+
+
+        if (!input.value.trim()) {
+
+            showFieldError(
+                input,
+                field.message
+            );
+
+            valid = false;
+
+        } else {
+
+            clearFieldError(input);
+
+        }
+
+    });
+
+
+    return valid;
+}
+</script>
+
+<script>
+/* =========================
+   PHOTO UPLOAD
+========================= */
+
+let selectedPhotoData = "";
+let selectedPhotoScale = 1;
+let selectedPhotoPositionX = 0;
+let selectedPhotoPositionY = 0;
+let photoDragging = false;
+let photoDragStartX = 0;
+let photoDragStartY = 0;
+let photoDragPositionX = 0;
+let photoDragPositionY = 0;
+
+function initPhotoUpload() {
+
+    const photoInput =
+        document.getElementById("photoInput");
+
+    const addPhotoButton =
+        document.getElementById("addPhotoButton");
+
+    const removePhotoButton =
+        document.getElementById("removePhotoButton");
+
+    const photoPreview =
+        document.getElementById("photoPreview");
+
+    const photoScaleInput =
+        document.getElementById("photoScaleInput");
+
+    if (addPhotoButton && photoInput) {
+
+        addPhotoButton.addEventListener(
+            "click",
+            () => photoInput.click()
+        );
+    }
+
+    if (photoInput) {
+
+        photoInput.addEventListener(
+            "change",
+            handlePhotoSelection
+        );
+    }
+
+    if (removePhotoButton) {
+
+        removePhotoButton.addEventListener(
+            "click",
+            clearSelectedPhoto
+        );
+    }
+
+    if (photoScaleInput) {
+
+        photoScaleInput.addEventListener(
+            "input",
+            updatePhotoScale
+        );
+    }
+
+    if (photoPreview) {
+
+        photoPreview.addEventListener(
+            "pointerdown",
+            startPhotoDragging
+        );
+
+        photoPreview.addEventListener(
+            "pointermove",
+            dragPhoto
+        );
+
+        photoPreview.addEventListener(
+            "pointerup",
+            stopPhotoDragging
+        );
+
+        photoPreview.addEventListener(
+            "pointercancel",
+            stopPhotoDragging
+        );
+    }
+}
+
+
+function handlePhotoSelection(event) {
+
+    const file = event.target.files[0];
+
+    if (!file || !file.type.startsWith("image/")) {
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+
+        selectedPhotoData = reader.result;
+        selectedPhotoScale = 1;
+        selectedPhotoPositionX = 0;
+        selectedPhotoPositionY = 0;
+
+        loadPhotoPreview(selectedPhotoData);
+        syncPhotoScaleInput();
+        updatePhotoPreviewTransform();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+
+function loadPhotoPreview(photoData) {
+
+    const photoPreview =
+        document.getElementById("photoPreview");
+
+    if (!photoPreview) return;
+
+    if (photoData) {
+        photoPreview.src = photoData;
+    } else {
+        photoPreview.removeAttribute("src");
+    }
+
+    updatePhotoPreviewTransform();
+}
+
+
+function clearSelectedPhoto() {
+
+    selectedPhotoData = "";
+    selectedPhotoScale = 1;
+    selectedPhotoPositionX = 0;
+    selectedPhotoPositionY = 0;
+
+    const photoInput =
+        document.getElementById("photoInput");
+
+    if (photoInput) {
+        photoInput.value = "";
+    }
+
+    loadPhotoPreview("");
+    syncPhotoScaleInput();
+}
+
+
+function getPhotoData() {
+    return selectedPhotoData;
+}
+
+
+function getPhotoSettings() {
+    return {
+        scale: selectedPhotoScale,
+        positionX: selectedPhotoPositionX,
+        positionY: selectedPhotoPositionY
+    };
+}
+
+
+function loadPhotoSettings(
+    photoData,
+    scale = 1,
+    positionX = 0,
+    positionY = 0
+) {
+    selectedPhotoData = photoData;
+    selectedPhotoScale = Number(scale) || 1;
+    selectedPhotoPositionX = Number(positionX) || 0;
+    selectedPhotoPositionY = Number(positionY) || 0;
+
+    loadPhotoPreview(selectedPhotoData);
+    syncPhotoScaleInput();
+}
+
+
+function syncPhotoScaleInput() {
+
+    const photoScaleInput =
+        document.getElementById("photoScaleInput");
+
+    if (photoScaleInput) {
+        photoScaleInput.value = selectedPhotoScale;
+    }
+}
+
+
+function updatePhotoScale(event) {
+    selectedPhotoScale = Number(event.target.value);
+
+    updatePhotoPreviewTransform();
+}
+
+
+function updatePhotoPreviewTransform() {
+
+    const photoPreview =
+        document.getElementById("photoPreview");
+
+    if (!photoPreview) return;
+
+    photoPreview.style.transform =
+        `translate(${selectedPhotoPositionX}%, ${selectedPhotoPositionY}%) ` +
+        `scale(${selectedPhotoScale})`;
+}
+
+
+function startPhotoDragging(event) {
+
+    if (!selectedPhotoData) return;
+
+    const wrapper = event.currentTarget.parentElement;
+
+    if (!wrapper) return;
+
+    photoDragging = true;
+    photoDragStartX = event.clientX;
+    photoDragStartY = event.clientY;
+    photoDragPositionX = selectedPhotoPositionX;
+    photoDragPositionY = selectedPhotoPositionY;
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+}
+
+
+function dragPhoto(event) {
+
+    if (!photoDragging) return;
+
+    const wrapper = event.currentTarget.parentElement;
+
+    if (!wrapper) return;
+
+    const deltaX =
+        ((event.clientX - photoDragStartX) / wrapper.clientWidth) * 100;
+
+    const deltaY =
+        ((event.clientY - photoDragStartY) / wrapper.clientHeight) * 100;
+
+    selectedPhotoPositionX = Math.max(
+        -50,
+        Math.min(50, photoDragPositionX + deltaX)
+    );
+
+    selectedPhotoPositionY = Math.max(
+        -50,
+        Math.min(50, photoDragPositionY + deltaY)
+    );
+
+    updatePhotoPreviewTransform();
+}
+
+
+function stopPhotoDragging(event) {
+
+    if (!photoDragging) return;
+
+    photoDragging = false;
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+}
+
+
+/* =========================
+   SIGNATURE PAD
+========================= */
+
+let signatureCanvas;
+let signatureContext;
+let signatureDrawing = false;
+let signatureHasDrawing = false;
+
+function initSignaturePad() {
+
+    signatureCanvas =
+        document.getElementById("signatureCanvas");
+
+    if (!signatureCanvas) return;
+
+    signatureContext =
+        signatureCanvas.getContext("2d");
+
+    resizeSignatureCanvas();
+
+    signatureCanvas.addEventListener(
+        "pointerdown",
+        startSignatureDrawing
+    );
+
+    signatureCanvas.addEventListener(
+        "pointermove",
+        drawSignature
+    );
+
+    signatureCanvas.addEventListener(
+        "pointerup",
+        stopSignatureDrawing
+    );
+
+    signatureCanvas.addEventListener(
+        "pointercancel",
+        stopSignatureDrawing
+    );
+
+    signatureCanvas.addEventListener(
+        "pointerleave",
+        stopSignatureDrawing
+    );
+
+    const clearButton =
+        document.getElementById("clearSignatureButton");
+
+    if (clearButton) {
+        clearButton.addEventListener(
+            "click",
+            clearSignature
+        );
+    }
+
+    const doneButton =
+        document.getElementById("doneSignatureButton");
+
+    if (doneButton) {
+        doneButton.addEventListener(
+            "click",
+            saveSignature
+        );
+    }
+}
+
+
+function resizeSignatureCanvas() {
+
+    if (!signatureCanvas) return;
+
+    const rect =
+        signatureCanvas.getBoundingClientRect();
+
+    const oldData =
+        signatureHasDrawing
+            ? signatureCanvas.toDataURL("image/png")
+            : null;
+
+    const dpr =
+        window.devicePixelRatio || 1;
+
+    signatureCanvas.width =
+        rect.width * dpr;
+
+    signatureCanvas.height =
+        rect.height * dpr;
+
+    signatureContext =
+        signatureCanvas.getContext("2d");
+
+    signatureContext.scale(dpr, dpr);
+
+    signatureContext.lineWidth = 2.5;
+    signatureContext.lineCap = "round";
+    signatureContext.lineJoin = "round";
+    signatureContext.strokeStyle = "#000";
+
+    if (oldData) {
+
+        const image =
+            new Image();
+
+        image.onload = () => {
+
+            signatureContext.drawImage(
+                image,
+                0,
+                0,
+                rect.width,
+                rect.height
+            );
+
+        };
+
+        image.src = oldData;
+    }
+}
+
+
+function getSignaturePosition(event) {
+
+    const rect =
+        signatureCanvas.getBoundingClientRect();
+
+    return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+    };
+}
+
+
+function startSignatureDrawing(event) {
+
+    event.preventDefault();
+
+    signatureDrawing = true;
+    signatureHasDrawing = true;
+
+    signatureCanvas.setPointerCapture(
+        event.pointerId
+    );
+
+    const position =
+        getSignaturePosition(event);
+
+    signatureContext.beginPath();
+
+    signatureContext.moveTo(
+        position.x,
+        position.y
+    );
+}
+
+
+function drawSignature(event) {
+
+    if (!signatureDrawing) return;
+
+    event.preventDefault();
+
+    const position =
+        getSignaturePosition(event);
+
+    signatureContext.lineTo(
+        position.x,
+        position.y
+    );
+
+    signatureContext.stroke();
+}
+
+
+function stopSignatureDrawing(event) {
+
+    if (!signatureDrawing) return;
+
+    signatureDrawing = false;
+
+    if (
+        event &&
+        signatureCanvas.hasPointerCapture(event.pointerId)
+    ) {
+        signatureCanvas.releasePointerCapture(
+            event.pointerId
+        );
+    }
+
+    signatureContext.closePath();
+}
+
+
+function clearSignature() {
+
+    if (!signatureCanvas) return;
+
+    const rect =
+        signatureCanvas.getBoundingClientRect();
+
+    signatureContext.clearRect(
+        0,
+        0,
+        rect.width,
+        rect.height
+    );
+
+    signatureHasDrawing = false;
+}
+
+
+function saveSignature() {
+
+    if (!signatureCanvas) return;
+
+    if (!signatureHasDrawing) {
+        return;
+    }
+
+    userData.signature =
+        signatureCanvas.toDataURL("image/png");
+
+    localStorage.setItem(
+        "userData",
+        JSON.stringify(userData)
+    );
+
+    applyUserData();
+}
+
+
+function getSignatureData() {
+
+    if (
+        signatureCanvas &&
+        signatureHasDrawing
+    ) {
+        return signatureCanvas.toDataURL("image/png");
+    }
+
+    return userData.signature || "";
+}
+
+
+function loadSignature() {
+
+    if (!signatureCanvas) return;
+
+    clearSignature();
+
+    if (!userData.signature) {
+        return;
+    }
+
+    const image =
+        new Image();
+
+    image.onload = () => {
+
+        const rect =
+            signatureCanvas.getBoundingClientRect();
+
+        signatureContext.drawImage(
+            image,
+            0,
+            0,
+            rect.width,
+            rect.height
+        );
+
+        signatureHasDrawing = true;
+    };
+
+    image.src =
+        userData.signature;
+}
+
+
+window.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        initSignaturePad();
+
+        setTimeout(() => {
+            loadSignature();
+        }, 0);
+
+    }
+);
+
+
+window.addEventListener(
+    "resize",
+    () => {
+
+        if (!signatureCanvas) return;
+
+        resizeSignatureCanvas();
+
+    }
+);
+
+</script>
+
+<script>
+(() => {
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+const phases = [
+    { stop: 0, color: [120, 185, 225] },
+    { stop: 0.0169, color: [119, 186, 223] },
+    { stop: 0.0339, color: [124, 189, 217] },
+    { stop: 0.0508, color: [141, 197, 205] },
+    { stop: 0.0678, color: [163, 205, 191] },
+    { stop: 0.0847, color: [173, 206, 188] },
+    { stop: 0.1017, color: [157, 199, 195] },
+    { stop: 0.1186, color: [132, 191, 200] },
+    { stop: 0.1356, color: [115, 188, 200] },
+    { stop: 0.1525, color: [105, 186, 197] },
+    { stop: 0.1695, color: [101, 186, 194] },
+    { stop: 0.1864, color: [97, 185, 191] },
+    { stop: 0.2034, color: [94, 185, 189] },
+    { stop: 0.2203, color: [91, 184, 187] },
+    { stop: 0.2373, color: [90, 184, 185] },
+    { stop: 0.2542, color: [93, 184, 184] },
+    { stop: 0.2712, color: [101, 183, 180] },
+    { stop: 0.2881, color: [109, 182, 178] },
+    { stop: 0.3051, color: [114, 180, 179] },
+    { stop: 0.322, color: [119, 178, 182] },
+    { stop: 0.339, color: [124, 176, 188] },
+    { stop: 0.3559, color: [130, 175, 194] },
+    { stop: 0.3729, color: [137, 174, 198] },
+    { stop: 0.3898, color: [144, 173, 202] },
+    { stop: 0.4068, color: [151, 172, 204] },
+    { stop: 0.4237, color: [160, 173, 205] },
+    { stop: 0.4407, color: [167, 173, 205] },
+    { stop: 0.4576, color: [175, 174, 203] },
+    { stop: 0.4746, color: [182, 176, 200] },
+    { stop: 0.4915, color: [189, 179, 198] },
+    { stop: 0.5085, color: [192, 182, 197] },
+    { stop: 0.5254, color: [196, 185, 194] },
+    { stop: 0.5424, color: [200, 189, 192] },
+    { stop: 0.5593, color: [205, 193, 189] },
+    { stop: 0.5763, color: [210, 196, 187] },
+    { stop: 0.5932, color: [214, 200, 184] },
+    { stop: 0.6102, color: [216, 201, 184] },
+    { stop: 0.6271, color: [213, 200, 186] },
+    { stop: 0.6441, color: [204, 195, 192] },
+    { stop: 0.661, color: [194, 188, 200] },
+    { stop: 0.678, color: [186, 183, 205] },
+    { stop: 0.6949, color: [181, 180, 208] },
+    { stop: 0.7119, color: [182, 180, 210] },
+    { stop: 0.7288, color: [184, 178, 213] },
+    { stop: 0.7458, color: [185, 176, 215] },
+    { stop: 0.7627, color: [184, 175, 216] },
+    { stop: 0.7797, color: [182, 175, 218] },
+    { stop: 0.7966, color: [181, 175, 218] },
+    { stop: 0.8136, color: [177, 176, 219] },
+    { stop: 0.8305, color: [172, 177, 219] },
+    { stop: 0.8475, color: [168, 178, 221] },
+    { stop: 0.8644, color: [163, 179, 222] },
+    { stop: 0.8814, color: [157, 179, 222] },
+    { stop: 0.8983, color: [150, 181, 223] },
+    { stop: 0.9153, color: [145, 181, 224] },
+    { stop: 0.9322, color: [140, 182, 225] },
+    { stop: 0.9492, color: [132, 183, 226] },
+    { stop: 0.9661, color: [128, 183, 226] },
+    { stop: 0.9831, color: [123, 185, 227] },
+    { stop: 1, color: [120, 185, 226] }
+];
+    let lastThemeColor = "";
+
+    const debugProgressEl = document.getElementById("phaseDebugProgress");
+    const debugStopEl = document.getElementById("phaseDebugStop");
+
+    function updatePhaseDebugTimer(progress) {
+        if (!debugProgressEl || !debugStopEl) return;
+
+        debugProgressEl.textContent = progress.toFixed(2);
+
+        const activePhaseIndex =
+            phases.findIndex(phase => phase.stop >= progress);
+
+        const activeStop =
+            activePhaseIndex === -1
+                ? phases[phases.length - 1].stop
+                : phases[activePhaseIndex].stop;
+
+debugStopEl.textContent =
+    `stop ${activeStop} · ${(progress * 599 / 30).toFixed(1)}s`;
+    }
+
+    function getPhaseColor(progress) {
+        const next = phases.find(phase => phase.stop >= progress) || phases[phases.length - 1];
+        const previous = phases[phases.indexOf(next) - 1] || next;
+        const range = next.stop - previous.stop || 1;
+        const amount = (progress - previous.stop) / range;
+
+        return previous.color.map((value, index) =>
+            Math.round(value + (next.color[index] - value) * amount)
+        );
+    }
+
+function updateThemeColor() {
+
+const docsTab = document.getElementById('tab-docs');
+
+if (!docsTab?.classList.contains('active')) {
+    themeColor.setAttribute('content', '#b1cce2');
+    return;
+}
+
+    const animation = window.diiaBackgroundAnimation;
+
+    if (!animation) return;
+
+    const totalFrames = animation.totalFrames || 1;
+    const frame = animation.currentFrame || 0;
+
+    const progress = frame / Math.max(1, totalFrames - 1);
+
+    // дальше твоя существующая логика phases
+
+        updatePhaseDebugTimer(progress);
+
+        if (!themeColor) return;
+
+        const [red, green, blue] = getPhaseColor(progress);
+        const color = `rgb(${red}, ${green}, ${blue})`;
+
+        if (color !== lastThemeColor) {
+            themeColor.content = color;
+            lastThemeColor = color;
+        }
+    }
+
+    updateThemeColor();
+    window.setInterval(updateThemeColor, 100);
+})();
+</script>
+
+<!-- <script>
+const container = document.getElementById("lockLottie");
+
+if (container) {
+    const animation = lottie.loadAnimation({
+        container: container,
+        renderer: "canvas",
+        loop: false,
+        autoplay: true,
+        path: "./img/face_unlock.json"
+    });
+
+    animation.addEventListener("complete", () => {
+        container.style.display = "none";
+    });
+}
+</script> -->
+
+</body>
+</html>

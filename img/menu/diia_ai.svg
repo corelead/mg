@@ -1,0 +1,13 @@
+<svg width="72" height="72" viewBox="0 0 72 72" fill="none"
+     xmlns="http://www.w3.org/2000/svg" aria-label="Дія.AI">
+
+  <rect x="8" y="8" width="56" height="56" rx="14"
+        stroke="white" stroke-width="3.5"/>
+
+  <path d="M36 17
+           C37.2 30.8 40.1 34.8 55 36
+           C40.1 37.2 37.2 41.2 36 55
+           C34.8 41.2 31.9 37.2 17 36
+           C31.9 34.8 34.8 30.8 36 17Z"
+        fill="white"/>
+</svg>
