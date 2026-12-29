@@ -379,7 +379,55 @@ html, body {
     justify-content: center;     /* ? горизонтально по центру */
     align-items: center;         /* ? вертикально по центру */
   }
-  
+
+
+/* ===== BIRTH CERTIFICATE CARD ===== */
+
+.birth-card .card-title {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 6px 0 20px -5px;
+    letter-spacing: -0.3px;
+}
+
+.birth-card .section-label {
+    margin: 0 0 24px -7px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: 0.9;
+}
+
+.birth-card .info-block {
+    margin-left: -7px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.birth-card .info-block .label,
+.birth-card .info-block .value {
+    display: block;
+}
+
+.birth-card .info-block .label {
+    margin-bottom: 3px;
+}
+
+.birth-card .fio-block {
+    position: absolute;
+    left: 17px;
+    bottom: 24px;
+
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
   /* dots */
 
 .dots {
